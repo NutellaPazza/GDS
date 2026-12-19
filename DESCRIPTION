@@ -1,7 +1,7 @@
 Package: GDS
 Type: Package
 Title: Personal Library of Statistics Functions
-Version: 1.1.0
+Version: 1.1.1
 Authors@R: person("NutellaPazza", role = c("aut", "cre"),
     email = "212009365+NutellaPazza@users.noreply.github.com")
 Description: A small library of functions for statistics exercises. The

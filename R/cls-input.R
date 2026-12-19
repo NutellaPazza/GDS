@@ -74,6 +74,18 @@ make_table <- function(label, low, up, fr) {
   d
 }
 
+# One endpoint is missing. It is not guessed, since a wrong one would give a wrong
+# result: the message shows what to write.
+stop_missing_endpoint <- function(v) {
+  k <- length(v)
+  hint <- if (min(v) > 0)
+    paste0("If the first class starts from 0, write c(", paste(fmt(c(0, v)), collapse = ", "), ").")
+  else
+    paste0("Probably the end of the last class is missing: add it after ", fmt(v[k]), ".")
+  stop_cls("One endpoint is missing: ", k, " classes need ", k + 1, " endpoints, because you must write\n",
+           "both where the first class starts and where the last one ends.\n", hint)
+}
+
 # x and freq arrive unevaluated, so that gds.cls.mean(Income, data = df) works
 read_input <- function(x, freq, data, n, env) {
   get_it <- function(e) if (is.null(data)) eval(e, env) else eval(e, data, env)
@@ -88,6 +100,7 @@ read_input <- function(x, freq, data, n, env) {
   # a table typed by hand: endpoints or class labels, plus the frequencies
   if (!is.null(fr)) {
     if (is.numeric(v)) {
+      if (length(v) == length(fr) && !anyNA(v)) stop_missing_endpoint(v)
       if (length(v) != length(fr) + 1)
         stop_cls("With ", length(fr), " frequencies you need ", length(fr) + 1,
                  " endpoints, but there are ", length(v), ".\n",
