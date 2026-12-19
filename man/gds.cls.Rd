@@ -1,16 +1,16 @@
-\name{clsstats}
-\alias{clsstats}
-\alias{cls.mean}
-\alias{cls.var}
-\alias{cls.sd}
-\alias{cls.cv}
-\alias{cls.median}
-\alias{cls.quantile}
-\alias{cls.iqr}
-\alias{cls.mode}
-\alias{cls.prop}
-\alias{cls.table}
-\alias{cls.summary}
+\name{gds.cls}
+\alias{gds.cls}
+\alias{gds.cls.mean}
+\alias{gds.cls.var}
+\alias{gds.cls.sd}
+\alias{gds.cls.cv}
+\alias{gds.cls.median}
+\alias{gds.cls.percentile}
+\alias{gds.cls.iqr}
+\alias{gds.cls.mode}
+\alias{gds.cls.prop}
+\alias{gds.cls.table}
+\alias{gds.cls.summary}
 \title{Summary statistics for variables measured in classes}
 \description{
 Approximate the usual summary statistics when only the classes of a variable
@@ -18,19 +18,19 @@ are known, for example \code{[10,20)}. With \code{f = TRUE} the functions also
 print the formula with the numbers filled in.
 }
 \usage{
-cls.mean(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
-cls.var(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
-cls.sd(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
-cls.cv(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
-cls.median(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
-cls.quantile(x, p = c(0.25, 0.5, 0.75), freq = NULL, f = FALSE,
+gds.cls.mean(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.var(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.sd(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.cv(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.median(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.percentile(x, p = c(0.25, 0.5, 0.75), freq = NULL, f = FALSE,
              data = NULL, n = NULL)
-cls.iqr(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
-cls.mode(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
-cls.prop(x, below = Inf, above = -Inf, freq = NULL, f = FALSE,
+gds.cls.iqr(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.mode(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.prop(x, below = Inf, above = -Inf, freq = NULL, f = FALSE,
          data = NULL, n = NULL)
-cls.table(x, freq = NULL, data = NULL, n = NULL)
-cls.summary(x, freq = NULL, data = NULL, n = NULL)
+gds.cls.table(x, freq = NULL, data = NULL, n = NULL)
+gds.cls.summary(x, freq = NULL, data = NULL, n = NULL)
 }
 \arguments{
 \item{x}{a variable measured in classes (factor or character). For a table
@@ -57,21 +57,21 @@ The variance is multiplied by n/(n-1) when the number of observations is known.
 If only the proportions are given, it is the variance of a population.
 }
 \value{
-A number. \code{cls.quantile} returns one number for each percentile,
-\code{cls.mode} the label of the modal class, \code{cls.table} a data frame and
-\code{cls.summary} a named vector.
+A number. \code{gds.cls.percentile} returns one number for each percentile,
+\code{gds.cls.mode} the label of the modal class, \code{gds.cls.table} a data frame and
+\code{gds.cls.summary} a named vector.
 }
 \examples{
 df <- data.frame(Income = cut(c(5, 12, 14, 18, 22, 27, 35, 48),
                               c(0, 10, 20, 50), right = FALSE))
-cls.mean(df$Income)
-cls.mean(Income, data = df, f = TRUE)
-cls.prop(df$Income, below = 15, f = TRUE)
+gds.cls.mean(df$Income)
+gds.cls.mean(Income, data = df, f = TRUE)
+gds.cls.prop(df$Income, below = 15, f = TRUE)
 
 # a table typed by hand
 ends <- c(0, 10, 20, 50)
 p <- c(0.2, 0.5, 0.3)
-cls.median(ends, freq = p, f = TRUE)
-cls.quantile(ends, 0.9, freq = p)
-cls.var(ends, freq = p, n = 200)
+gds.cls.median(ends, freq = p, f = TRUE)
+gds.cls.percentile(ends, 0.9, freq = p)
+gds.cls.var(ends, freq = p, n = 200)
 }

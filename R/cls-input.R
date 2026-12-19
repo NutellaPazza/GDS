@@ -74,7 +74,7 @@ make_table <- function(label, low, up, fr) {
   d
 }
 
-# x and freq arrive unevaluated, so that cls.mean(Income, data = df) works
+# x and freq arrive unevaluated, so that gds.cls.mean(Income, data = df) works
 read_input <- function(x, freq, data, n, env) {
   get_it <- function(e) if (is.null(data)) eval(e, env) else eval(e, data, env)
   if (!is.null(data) && !is.data.frame(data)) stop_cls("'data' must be a data frame.")
@@ -91,7 +91,7 @@ read_input <- function(x, freq, data, n, env) {
       if (length(v) != length(fr) + 1)
         stop_cls("With ", length(fr), " frequencies you need ", length(fr) + 1,
                  " endpoints, but there are ", length(v), ".\n",
-                 "Example: cls.mean(c(0, 10, 20, 50), freq = c(0.2, 0.5, 0.3))")
+                 "Example: gds.cls.mean(c(0, 10, 20, 50), freq = c(0.2, 0.5, 0.3))")
       if (anyNA(v) || any(diff(v) <= 0)) stop_cls("The endpoints must go from the smallest to the largest.")
       k <- length(fr)
       lab <- paste0("[", fmt(v[-(k + 1)]), ",", fmt(v[-1]), c(rep(")", k - 1), "]"))
@@ -132,5 +132,5 @@ need_closed <- function(d, what) {
   if (any(open))
     stop_cls("The class '", d$label[which(open)[1]], "' has no limit on one side, so the ", what,
              " cannot be calculated.\nChoose a limit and type the table by hand, ",
-             "for example cls.mean(c(0, 50, 100, 300), freq = c(...)).")
+             "for example gds.cls.mean(c(0, 50, 100, 300), freq = c(...)).")
 }

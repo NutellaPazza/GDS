@@ -35,7 +35,7 @@ calc_cv <- function(d) {
 }
 
 # value that leaves a proportion p of the observations below it
-calc_quantile <- function(d, p) {
+calc_percentile <- function(d, p) {
   d <- d[d$prop > 0, ]
   cum <- cumsum(d$prop)
   k <- which(cum >= p - 1e-9)[1]
@@ -77,7 +77,7 @@ dens <- function(d) ifelse(is.infinite(d$up - d$low), NA, d$prop / (d$up - d$low
 
 # reads the arguments of the calling function, without evaluating x and freq
 input_of_caller <- function(env, data, n) {
-  if (eval(quote(missing(x)), env)) stop_cls("Write the variable, for example cls.mean(df$Income).")
+  if (eval(quote(missing(x)), env)) stop_cls("Write the variable, for example gds.cls.mean(df$Income).")
   x <- eval(quote(substitute(x)), env)
   freq <- eval(quote(substitute(freq)), env)
   read_input(x, freq, data, n, parent.frame(2))
@@ -94,27 +94,27 @@ give <- function(res, f) {
   res$value
 }
 
-cls.mean <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.mean <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
   give(calc_mean(input_of_caller(environment(), data, n)), f)
 
-cls.var <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.var <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
   give(calc_var(input_of_caller(environment(), data, n)), f)
 
-cls.sd <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.sd <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
   give(calc_sd(input_of_caller(environment(), data, n)), f)
 
-cls.cv <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+gds.cls.cv <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
   give(calc_cv(input_of_caller(environment(), data, n)), f)
 
-cls.median <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
-  give(calc_quantile(input_of_caller(environment(), data, n), 0.5), f)
+gds.cls.median <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL)
+  give(calc_percentile(input_of_caller(environment(), data, n), 0.5), f)
 
-cls.quantile <- function(x, p = c(0.25, 0.5, 0.75), freq = NULL, f = FALSE, data = NULL, n = NULL) {
+gds.cls.percentile <- function(x, p = c(0.25, 0.5, 0.75), freq = NULL, f = FALSE, data = NULL, n = NULL) {
   check_f(f)
   if (!is.numeric(p) || !length(p) || anyNA(p) || any(p <= 0 | p >= 1))
     stop_cls("'p' must be between 0 and 1: for the 90th percentile write p = 0.90.")
   d <- input_of_caller(environment(), data, n)
-  res <- lapply(p, function(q) calc_quantile(d, q))
+  res <- lapply(p, function(q) calc_percentile(d, q))
   if (f) for (i in seq_along(p)) {
     cat("P", fmt(100 * p[i]), " - class ", res[[i]]$class, "\n", sep = "")
     show_formula(res[[i]]$txt, note = i == length(p))
@@ -124,13 +124,13 @@ cls.quantile <- function(x, p = c(0.25, 0.5, 0.75), freq = NULL, f = FALSE, data
   out
 }
 
-cls.iqr <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL) {
+gds.cls.iqr <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL) {
   d <- input_of_caller(environment(), data, n)
-  q1 <- calc_quantile(d, 0.25); q3 <- calc_quantile(d, 0.75)
+  q1 <- calc_percentile(d, 0.25); q3 <- calc_percentile(d, 0.75)
   give(list(value = q3$value - q1$value, txt = paste0("(", q3$txt, ") - (", q1$txt, ")")), f)
 }
 
-cls.mode <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL) {
+gds.cls.mode <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL) {
   check_f(f)
   d <- input_of_caller(environment(), data, n)
   h <- dens(d)
@@ -144,10 +144,10 @@ cls.mode <- function(x, freq = NULL, f = FALSE, data = NULL, n = NULL) {
   d$label[which(!is.na(h) & h >= max(h, na.rm = TRUE) - 1e-12)]
 }
 
-cls.prop <- function(x, below = Inf, above = -Inf, freq = NULL, f = FALSE, data = NULL, n = NULL) {
+gds.cls.prop <- function(x, below = Inf, above = -Inf, freq = NULL, f = FALSE, data = NULL, n = NULL) {
   ok <- function(v) is.numeric(v) && length(v) == 1 && !is.na(v)
   if (!ok(below) || !ok(above) || (is.infinite(below) && is.infinite(above)))
-    stop_cls("Write a value, for example cls.prop(x, below = 30) or cls.prop(x, above = 85).")
+    stop_cls("Write a value, for example gds.cls.prop(x, below = 30) or gds.cls.prop(x, above = 85).")
   if (above >= below) stop_cls("'above' must be smaller than 'below'.")
   res <- calc_prop(input_of_caller(environment(), data, n), above, below)
   out <- give(res, f)
@@ -156,7 +156,7 @@ cls.prop <- function(x, below = Inf, above = -Inf, freq = NULL, f = FALSE, data 
   out
 }
 
-cls.table <- function(x, freq = NULL, data = NULL, n = NULL) {
+gds.cls.table <- function(x, freq = NULL, data = NULL, n = NULL) {
   d <- input_of_caller(environment(), data, n)
   out <- data.frame(Class = d$label, Count = d$count, Prop = d$prop, Cum.Prop = cumsum(d$prop),
                     Width = d$up - d$low, Density = dens(d), Midpoint = mid(d))
@@ -165,9 +165,9 @@ cls.table <- function(x, freq = NULL, data = NULL, n = NULL) {
   out
 }
 
-cls.summary <- function(x, freq = NULL, data = NULL, n = NULL) {
+gds.cls.summary <- function(x, freq = NULL, data = NULL, n = NULL) {
   d <- input_of_caller(environment(), data, n)
-  q <- function(p) calc_quantile(d, p)$value
+  q <- function(p) calc_percentile(d, p)$value
   c(Mean = calc_mean(d)$value, Q1 = q(0.25), Median = q(0.5), Q3 = q(0.75), IQR = q(0.75) - q(0.25),
     Var = calc_var(d)$value, SD = calc_sd(d)$value, CV = calc_cv(d)$value)
 }

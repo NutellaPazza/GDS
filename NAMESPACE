@@ -1,2 +1,4 @@
-export(cls.table, cls.mean, cls.var, cls.sd, cls.cv, cls.median,
-       cls.quantile, cls.iqr, cls.mode, cls.prop, cls.summary)
+# variables measured in classes
+export(gds.cls.table, gds.cls.mean, gds.cls.var, gds.cls.sd, gds.cls.cv,
+       gds.cls.median, gds.cls.percentile, gds.cls.iqr, gds.cls.mode,
+       gds.cls.prop, gds.cls.summary)
