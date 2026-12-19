@@ -1,0 +1,14 @@
+Package: clsstats
+Type: Package
+Title: Summary Statistics for Variables Measured in Classes
+Version: 1.0.0
+Authors@R: person("NutellaPazza", role = c("aut", "cre"),
+    email = "212009365+NutellaPazza@users.noreply.github.com")
+Description: Approximates the mean, variance, standard deviation, coefficient
+    of variation, median, percentiles, interquartile range, modal class and
+    proportions of a variable that is only available in interval classes, such
+    as "[10,20)". Works on a column of a data frame or on a frequency table
+    typed by hand, and can print the formula with the numbers filled in.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
